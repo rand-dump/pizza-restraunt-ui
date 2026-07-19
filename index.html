@@ -1,0 +1,2444 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Pizza Restaurant - Authentic handcrafted pizzas made with fresh ingredients.">
+
+    <title>Pizza Restaurant</title>
+
+    <!-- Remote favicon - no local file required -->
+    <link rel="icon" href="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=64&h=64&fit=crop"
+        type="image/jpeg">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        /* =====================================================
+           GLOBAL
+        ===================================================== */
+
+        :root {
+            --background: #000;
+            --surface: #151515;
+            --text: #fff;
+            --accent: #f24c4c;
+            --yellow: #f2c94c;
+            --header-height: 82px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: var(--header-height);
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        figure,
+        address {
+            margin: 0;
+        }
+
+        section {
+            scroll-margin-top: var(--header-height);
+        }
+
+        .custom-container {
+            width: min(1180px, 90%);
+            margin-inline: auto;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--yellow);
+            outline-offset: 4px;
+        }
+
+
+        /* =====================================================
+           IMAGE LOADER + ERROR PLACEHOLDER
+        ===================================================== */
+
+        .image-wrapper {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            min-height: 180px;
+            background: #171717;
+        }
+
+        .image-wrapper>img {
+            position: relative;
+            z-index: 2;
+
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            opacity: 0;
+
+            transition:
+                opacity 0.45s ease,
+                transform 0.4s ease;
+        }
+
+        .image-wrapper>img.loaded {
+            opacity: 1;
+        }
+
+        .image-loader {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+
+            background:
+                linear-gradient(90deg,
+                    #171717 25%,
+                    #353535 50%,
+                    #171717 75%);
+
+            background-size: 200% 100%;
+
+            animation:
+                skeletonLoading 1.4s linear infinite;
+        }
+
+        @keyframes skeletonLoading {
+
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+
+        }
+
+        .image-fallback {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+
+            display: none;
+
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            gap: 12px;
+
+            padding: 20px;
+
+            background:
+                radial-gradient(circle at center,
+                    #292929,
+                    #151515);
+
+            color: #aaa;
+
+            text-align: center;
+        }
+
+        .image-fallback i {
+            font-size: 3rem;
+            color: #777;
+        }
+
+        .image-fallback span {
+            font-size: 0.9rem;
+        }
+
+        .image-wrapper.image-error .image-loader {
+            display: none;
+        }
+
+        .image-wrapper.image-error>img {
+            display: none;
+        }
+
+        .image-wrapper.image-error .image-fallback {
+            display: flex;
+        }
+
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .site-header {
+            position: fixed;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+
+            z-index: 1050;
+
+            background: rgba(0, 0, 0, 0.97);
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .site-header .navbar {
+            min-height: var(--header-height);
+
+            padding: 10px 4%;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+
+            color: #fff !important;
+
+            font-size: 1.15rem;
+            font-weight: 700;
+
+            letter-spacing: 1px;
+        }
+
+        /*
+         * Instead of relying on a logo image file,
+         * the logo is CSS + Font Awesome.
+         */
+
+        .restaurant-logo {
+            width: 48px;
+            height: 48px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+
+            color: var(--yellow);
+
+            font-size: 1.5rem;
+        }
+
+        .navbar-nav {
+            gap: 8px;
+        }
+
+        .nav-link {
+            color: #fff !important;
+
+            font-size: 0.82rem;
+            font-weight: 600;
+
+            letter-spacing: 0.5px;
+
+            transition:
+                color 0.25s ease,
+                transform 0.25s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--yellow) !important;
+
+            transform: translateY(-2px);
+        }
+
+        .social-icons {
+            display: flex;
+            align-items: center;
+
+            gap: 14px;
+        }
+
+        .social-icons a {
+            width: 36px;
+            height: 36px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 1.3rem;
+
+            transition:
+                color 0.25s ease,
+                transform 0.25s ease;
+        }
+
+        .social-icons a:hover {
+            color: var(--accent);
+
+            transform: translateY(-2px);
+        }
+
+
+        /* =====================================================
+           HERO
+        ===================================================== */
+
+        .hero-section {
+            position: relative;
+
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+
+            padding-top: var(--header-height);
+
+            background: #111;
+
+            background-size: cover;
+            background-position: center;
+
+            transition: background-image 0.4s ease;
+        }
+
+        /*
+         * Skeleton displayed while the remote
+         * background image is downloading.
+         */
+
+        .hero-section.hero-loading {
+
+            background:
+                linear-gradient(90deg,
+                    #151515 25%,
+                    #303030 50%,
+                    #151515 75%);
+
+            background-size: 200% 100%;
+
+            animation:
+                heroSkeleton 1.5s linear infinite;
+        }
+
+        @keyframes heroSkeleton {
+
+            from {
+                background-position: 200% 0;
+            }
+
+            to {
+                background-position: -200% 0;
+            }
+
+        }
+
+        /*
+         * JavaScript sets the actual URL through
+         * element.style.backgroundImage.
+         */
+
+        .hero-section.hero-loaded {
+            animation: none;
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /*
+         * Displayed if the external URL fails.
+         */
+
+        .hero-section.hero-error {
+            animation: none;
+
+            background:
+                radial-gradient(circle at 80% 50%,
+                    #3a2117,
+                    #120d0b 50%,
+                    #000 100%);
+        }
+
+        .hero-section.hero-error::after {
+            content: "PIZZA";
+
+            position: absolute;
+
+            right: 5%;
+            bottom: 8%;
+
+            color:
+                rgba(255, 255, 255, 0.04);
+
+            font-family: Georgia, serif;
+
+            font-size:
+                clamp(5rem, 15vw, 15rem);
+
+            font-weight: 700;
+
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+
+            z-index: 2;
+
+            width: min(1180px, 90%);
+
+            margin-inline: auto;
+        }
+
+        .hero-content h1 {
+            max-width: 760px;
+
+            margin-bottom: 25px;
+
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size:
+                clamp(3.2rem, 7vw, 6.5rem);
+
+            font-weight: 700;
+
+            line-height: 0.98;
+
+            letter-spacing: 1px;
+        }
+
+        .hero-line {
+            width: min(500px, 75%);
+
+            height: 10px;
+
+            margin-bottom: 32px;
+
+            background: var(--accent);
+        }
+
+        .hero-content p {
+            max-width: 550px;
+
+            color: #f0f0f0;
+
+            font-size: 1.05rem;
+
+            line-height: 1.8;
+        }
+
+
+        /* =====================================================
+           COMMON SECTIONS
+        ===================================================== */
+
+        .content-section {
+            padding: 85px 0;
+        }
+
+        .section-title {
+            margin-bottom: 55px;
+
+            text-align: center;
+        }
+
+        .section-title h2 {
+            margin-bottom: 12px;
+
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size:
+                clamp(2.2rem, 4vw, 3.5rem);
+
+            font-weight: 400;
+
+            letter-spacing: 2px;
+        }
+
+        .title-line {
+            width: min(480px, 80%);
+
+            height: 7px;
+
+            margin-inline: auto;
+
+            background: var(--accent);
+        }
+
+        .section-description {
+            max-width: 1000px;
+
+            margin:
+                -15px auto 55px;
+
+            color: #eee;
+
+            font-size: 1.04rem;
+
+            line-height: 1.8;
+        }
+
+
+        /* =====================================================
+           ABOUT
+        ===================================================== */
+
+        .about-grid {
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr) minmax(0, 1fr);
+
+            gap: 70px;
+
+            align-items: center;
+        }
+
+        .small-red-line {
+            width: 90%;
+
+            height: 4px;
+
+            margin-bottom: 22px;
+
+            background: var(--accent);
+        }
+
+        .about-content p {
+            margin-bottom: 18px;
+
+            font-size: 1.04rem;
+
+            line-height: 1.85;
+        }
+
+        .about-image-wrapper {
+            min-height: 360px;
+
+            height: 360px;
+
+            border-radius: 5px;
+        }
+
+
+        /* =====================================================
+           MENU
+        ===================================================== */
+
+        .menu-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 45px 55px;
+        }
+
+        .menu-item {
+            display: grid;
+
+            grid-template-columns:
+                210px minmax(0, 1fr);
+
+            gap: 20px;
+
+            align-items: center;
+        }
+
+        .menu-image-wrapper {
+            height: 145px;
+
+            min-height: 145px;
+
+            border-radius: 6px;
+        }
+
+        .menu-item-content h3 {
+            margin-bottom: 10px;
+
+            color: var(--yellow);
+
+            font-size: 1.3rem;
+
+            font-weight: 500;
+        }
+
+        .menu-item-content p {
+            color: #eee;
+
+            font-size: 0.97rem;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           CAROUSEL
+        ===================================================== */
+
+        .carousel-section .custom-container {
+            max-width: 1100px;
+        }
+
+        #pizzaCarousel {
+            max-width: 900px;
+
+            margin-inline: auto;
+        }
+
+        .carousel-inner {
+            overflow: hidden;
+
+            border-radius: 5px;
+        }
+
+        .carousel-image-wrapper {
+            min-height: 500px;
+
+            height: 500px;
+        }
+
+        .carousel-indicators {
+            bottom: -50px;
+        }
+
+        .carousel-indicators [data-bs-target] {
+            width: 10px;
+
+            height: 10px;
+
+            border-radius: 50%;
+        }
+
+        .carousel-control-prev {
+            left: -80px;
+        }
+
+        .carousel-control-next {
+            right: -80px;
+        }
+
+
+        /* =====================================================
+           GALLERY
+        ===================================================== */
+
+        .gallery-grid {
+            display: grid;
+
+            grid-template-columns:
+                2fr 1fr 1fr;
+
+            grid-template-rows:
+                repeat(2, 220px);
+
+            gap: 10px;
+        }
+
+        .gallery-item {
+            min-height: 0;
+
+            height: 100%;
+        }
+
+        .gallery-item:hover img.loaded {
+            transform: scale(1.05);
+        }
+
+        .gallery-main {
+            grid-row: 1 / 3;
+        }
+
+        .gallery-two {
+            grid-column: 2;
+
+            grid-row: 1;
+        }
+
+        .gallery-three {
+            grid-column: 2;
+
+            grid-row: 2;
+        }
+
+        .gallery-four {
+            grid-column: 3;
+
+            grid-row: 1;
+        }
+
+        .gallery-five {
+            grid-column: 3;
+
+            grid-row: 2;
+        }
+
+        .gallery-six {
+            display: none;
+        }
+
+
+        /* =====================================================
+           FIND US
+        ===================================================== */
+
+        .find-us-grid {
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr) minmax(0, 1.1fr);
+
+            gap: 65px;
+
+            align-items: center;
+        }
+
+        .contact-description {
+            margin-bottom: 35px;
+
+            font-size: 1.04rem;
+
+            line-height: 1.8;
+        }
+
+        .contact-row {
+            display: flex;
+
+            gap: 20px;
+
+            align-items: flex-start;
+
+            margin-bottom: 25px;
+
+            font-style: normal;
+        }
+
+        .contact-row i {
+            width: 35px;
+
+            font-size: 2rem;
+
+            text-align: center;
+        }
+
+        .contact-row a:hover {
+            text-decoration: underline;
+        }
+
+        .map-container {
+            position: relative;
+
+            width: 100%;
+
+            min-height: 360px;
+
+            overflow: hidden;
+
+            background: #171717;
+        }
+
+        .map-loader {
+            position: absolute;
+
+            inset: 0;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background:
+                linear-gradient(90deg,
+                    #171717 25%,
+                    #333 50%,
+                    #171717 75%);
+
+            background-size: 200% 100%;
+
+            animation:
+                skeletonLoading 1.4s linear infinite;
+        }
+
+        .map-loader i {
+            color: #777;
+
+            font-size: 3rem;
+        }
+
+        .map-container iframe {
+            position: relative;
+
+            z-index: 2;
+
+            width: 100%;
+
+            height: 360px;
+
+            border: 0;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        .site-footer {
+            padding: 60px 0;
+
+            background: #000;
+
+            border-top:
+                1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .footer-content {
+            width: min(1180px, 90%);
+
+            margin-inline: auto;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 40px;
+        }
+
+        .footer-brand {
+            display: flex;
+
+            align-items: center;
+
+            gap: 18px;
+        }
+
+        .footer-logo {
+            width: 90px;
+
+            height: 90px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border:
+                3px solid var(--accent);
+
+            border-radius: 50%;
+
+            color: var(--yellow);
+
+            font-size: 2.5rem;
+        }
+
+        .footer-brand-text {
+            font-family: Georgia, serif;
+
+            font-size: 1.25rem;
+
+            letter-spacing: 1px;
+        }
+
+        .footer-contact {
+            font-style: normal;
+        }
+
+        .footer-contact-row {
+            display: flex;
+
+            gap: 20px;
+
+            align-items: center;
+
+            margin-bottom: 20px;
+        }
+
+        .footer-contact-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .footer-contact-row i {
+            width: 30px;
+
+            font-size: 1.7rem;
+
+            text-align: center;
+        }
+
+
+        /* =====================================================
+           TABLET
+        ===================================================== */
+
+        @media (max-width: 991px) {
+
+            :root {
+                --header-height: 74px;
+            }
+
+            .navbar-collapse {
+                padding: 20px 0;
+            }
+
+            .social-icons {
+                margin-top: 15px;
+            }
+
+            .about-grid {
+                gap: 40px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .carousel-control-prev {
+                left: 0;
+            }
+
+            .carousel-control-next {
+                right: 0;
+            }
+
+            .gallery-grid {
+                grid-template-columns:
+                    repeat(2, 1fr);
+
+                grid-template-rows:
+                    repeat(3, 220px);
+            }
+
+            .gallery-main,
+            .gallery-two,
+            .gallery-three,
+            .gallery-four,
+            .gallery-five,
+            .gallery-six {
+
+                display: block;
+
+                grid-column: auto;
+
+                grid-row: auto;
+            }
+
+            .find-us-grid {
+                gap: 40px;
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 767px) {
+
+            .content-section {
+                padding: 65px 0;
+            }
+
+            .navbar-brand {
+                font-size: 0.95rem;
+            }
+
+            .restaurant-logo {
+                width: 40px;
+
+                height: 40px;
+
+                font-size: 1.2rem;
+            }
+
+            .hero-section {
+                min-height: 88vh;
+            }
+
+            .hero-content h1 {
+                font-size:
+                    clamp(2.8rem, 13vw, 5rem);
+            }
+
+            .hero-line {
+                width: 80%;
+
+                height: 7px;
+            }
+
+            .hero-content p {
+                max-width: 95%;
+
+                font-size: 0.96rem;
+            }
+
+            .section-title {
+                margin-bottom: 40px;
+            }
+
+            .title-line {
+                width: 72%;
+
+                height: 5px;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .about-image-wrapper {
+                min-height: 300px;
+
+                height: 300px;
+            }
+
+            .menu-item {
+                grid-template-columns:
+                    160px minmax(0, 1fr);
+            }
+
+            .menu-image-wrapper {
+                height: 130px;
+
+                min-height: 130px;
+            }
+
+            .carousel-image-wrapper {
+                min-height: 350px;
+
+                height: 350px;
+            }
+
+            .gallery-grid {
+                grid-template-columns:
+                    repeat(2, 1fr);
+
+                grid-template-rows: none;
+            }
+
+            .gallery-item {
+                min-height: 200px;
+
+                height: 200px;
+            }
+
+            .find-us-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+        }
+
+
+        /* =====================================================
+           SMALL MOBILE
+        ===================================================== */
+
+        @media (max-width: 520px) {
+
+            .custom-container,
+            .footer-content {
+                width: 92%;
+            }
+
+            .hero-content h1 {
+                font-size: 2.8rem;
+            }
+
+            .menu-item {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-image-wrapper {
+                height: 220px;
+
+                min-height: 220px;
+            }
+
+            .carousel-image-wrapper {
+                min-height: 280px;
+
+                height: 280px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-item {
+                min-height: 230px;
+
+                height: 230px;
+            }
+
+            .map-container,
+            .map-container iframe {
+                min-height: 300px;
+
+                height: 300px;
+            }
+
+            .footer-brand {
+                align-items: flex-start;
+            }
+
+        }
+
+
+        /* =====================================================
+           REDUCED MOTION
+        ===================================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration:
+                    0.01ms !important;
+
+                animation-iteration-count:
+                    1 !important;
+
+                transition-duration:
+                    0.01ms !important;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================================================
+     HEADER
+========================================================= -->
+
+    <header class="site-header">
+
+        <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Main navigation">
+
+            <div class="container-fluid">
+
+                <a class="navbar-brand" href="#home" aria-label="Pizza Restaurant Home">
+
+                    <div class="restaurant-logo" aria-hidden="true">
+                        <i class="fa-solid fa-pizza-slice"></i>
+                    </div>
+
+                    <span>
+                        PIZZA RESTAURANT
+                    </span>
+
+                </a>
+
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+
+                </button>
+
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+
+                    <ul class="navbar-nav mx-auto" aria-label="Website sections">
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#about" aria-label="Go to About Us">
+                                ABOUT US
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#menu" aria-label="Go to Menu">
+                                MENU
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#carousel-section" aria-label="Go to Blogs">
+                                BLOGS
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#gallery" aria-label="Go to Testimony">
+                                TESTIMONY
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#find-us" aria-label="Go to Find Us">
+                                FIND US
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#footer" aria-label="Go to Our Team">
+                                OUR TEAM
+                            </a>
+                        </li>
+
+                    </ul>
+
+
+                    <div class="social-icons" aria-label="Social media links">
+
+                        <a href="#" aria-label="Instagram">
+                            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                        </a>
+
+                        <a href="#" aria-label="Facebook">
+                            <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+                        </a>
+
+                        <a href="#" aria-label="WhatsApp">
+                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <main>
+
+
+        <!-- =========================================================
+     HERO
+========================================================= -->
+
+        <section id="home" class="hero-section hero-loading" aria-labelledby="hero-heading">
+
+            <div class="hero-content">
+
+                <h1 id="hero-heading">
+                    Craving for a<br>
+                    cheesy pizza?
+                </h1>
+
+                <div class="hero-line" aria-hidden="true"></div>
+
+                <p>
+                    Discover handcrafted pizzas prepared with fresh
+                    ingredients, flavorful toppings and perfectly baked
+                    crusts. Experience authentic flavors in every slice.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================================
+     ABOUT
+========================================================= -->
+
+        <section id="about" class="content-section" aria-labelledby="about-heading">
+
+            <div class="custom-container">
+
+                <header class="section-title">
+
+                    <h2 id="about-heading">
+                        ABOUT US
+                    </h2>
+
+                    <div class="title-line" aria-hidden="true"></div>
+
+                </header>
+
+
+                <div class="about-grid">
+
+                    <article class="about-content">
+
+                        <div class="small-red-line" aria-hidden="true"></div>
+
+                        <p>
+                            Welcome to Pizza Restaurant, where great food
+                            begins with fresh ingredients and a passion for
+                            authentic pizza making.
+                        </p>
+
+                        <p>
+                            Our restaurant combines traditional pizza-making
+                            techniques with carefully selected ingredients.
+                            Every pizza is handcrafted and freshly baked to
+                            create a memorable dining experience.
+                        </p>
+
+                    </article>
+
+
+                    <figure>
+
+                        <div class="image-wrapper about-image-wrapper">
+
+                            <div class="image-loader" aria-hidden="true"></div>
+
+                            <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=1200&q=80"
+                                alt="Chef preparing fresh pizza" loading="lazy" onload="handleImageLoad(this)"
+                                onerror="handleImageError(this)">
+
+                            <div class="image-fallback" role="img" aria-label="About restaurant image unavailable">
+
+                                <i class="fa-solid fa-pizza-slice" aria-hidden="true"></i>
+
+                                <span>
+                                    Restaurant Image Unavailable
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </figure>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================================
+     MENU
+========================================================= -->
+
+        <section id="menu" class="content-section" aria-labelledby="menu-heading">
+
+            <div class="custom-container">
+
+                <header class="section-title">
+
+                    <h2 id="menu-heading">
+                        MENU
+                    </h2>
+
+                    <div class="title-line" aria-hidden="true"></div>
+
+                </header>
+
+
+                <p class="section-description">
+                    Explore our selection of handcrafted pizzas made using
+                    fresh ingredients, flavorful toppings and perfectly baked
+                    crusts.
+                </p>
+
+
+                <div class="menu-grid">
+
+
+                    <!-- MENU 1 -->
+
+                    <article class="menu-item">
+
+                        <div class="image-wrapper menu-image-wrapper">
+
+                            <div class="image-loader"></div>
+
+                            <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=700&q=80"
+                                alt="Margherita pizza" loading="lazy" onload="handleImageLoad(this)"
+                                onerror="handleImageError(this)">
+
+                            <div class="image-fallback">
+
+                                <i class="fa-solid fa-pizza-slice"></i>
+
+                                <span>
+                                    Pizza Image Unavailable
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="menu-item-content">
+
+                            <h3>
+                                MARGHERITA
+                            </h3>
+
+                            <p>
+                                Tomato sauce, fresh mozzarella,
+                                basil and traditional Italian seasoning.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- MENU 2 -->
+
+                    <article class="menu-item">
+
+                        <div class="image-wrapper menu-image-wrapper">
+
+                            <div class="image-loader"></div>
+
+                            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80"
+                                alt="Fresh vegetable pizza" loading="lazy" onload="handleImageLoad(this)"
+                                onerror="handleImageError(this)">
+
+                            <div class="image-fallback">
+
+                                <i class="fa-solid fa-pizza-slice"></i>
+
+                                <span>
+                                    Pizza Image Unavailable
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="menu-item-content">
+
+                            <h3>
+                                VEGGIE DELIGHT
+                            </h3>
+
+                            <p>
+                                Bell peppers, onions, tomatoes,
+                                mushrooms and mozzarella cheese.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- MENU 3 -->
+
+                    <article class="menu-item">
+
+                        <div class="image-wrapper menu-image-wrapper">
+
+                            <div class="image-loader"></div>
+
+                            <img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=700&q=80"
+                                alt="Cheese pizza" loading="lazy" onload="handleImageLoad(this)"
+                                onerror="handleImageError(this)">
+
+                            <div class="image-fallback">
+
+                                <i class="fa-solid fa-pizza-slice"></i>
+
+                                <span>
+                                    Pizza Image Unavailable
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="menu-item-content">
+
+                            <h3>
+                                CHEESE BURST
+                            </h3>
+
+                            <p>
+                                A rich combination of melted cheeses
+                                and our signature tomato sauce.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- MENU 4 -->
+
+                    <article class="menu-item">
+
+                        <div class="image-wrapper menu-image-wrapper">
+
+                            <div class="image-loader"></div>
+
+                            <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=700&q=80"
+                                alt="Italian style pizza" loading="lazy" onload="handleImageLoad(this)"
+                                onerror="handleImageError(this)">
+
+                            <div class="image-fallback">
+
+                                <i class="fa-solid fa-pizza-slice"></i>
+
+                                <span>
+                                    Pizza Image Unavailable
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="menu-item-content">
+
+                            <h3>
+                                ITALIAN CLASSIC
+                            </h3>
+
+                            <p>
+                                Traditional Italian flavors with
+                                mozzarella, herbs and fresh toppings.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- MENU 5 -->
+
+                    <article class="menu-item">
+
+                        <div class="image-wrapper menu-image-wrapper">
+
+                            <div class="image-loader"></div>
+
+                            <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=700&q=80"
+                                alt="Spicy pizza" loading="lazy" onload="handleImageLoad(this)"
+                                onerror="handleImageError(this)">
+
+                            <div class="image-fallback">
+
+                                <i class="fa-solid fa-pizza-slice"></i>
+
+                                <span>
+                                    Pizza Image Unavailable
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="menu-item-content">
+
+                            <h3>
+                                SPICY SPECIAL
+                            </h3>
+
+                            <p>
+                                Bold spicy flavors combined with fresh
+                                toppings, cheese and signature sauce.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- MENU 6 -->
+
+                    <article class="menu-item">
+
+                        <div class="image-wrapper menu-image-wrapper">
+
+                            <div class="image-loader"></div>
+
+                            <img src="https://images.unsplash.com/photo-1571066811602-716837d681de?auto=format&fit=crop&w=700&q=80"
+                                alt="House special pizza" loading="lazy" onload="handleImageLoad(this)"
+                                onerror="handleImageError(this)">
+
+                            <div class="image-fallback">
+
+                                <i class="fa-solid fa-pizza-slice"></i>
+
+                                <span>
+                                    Pizza Image Unavailable
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="menu-item-content">
+
+                            <h3>
+                                HOUSE SPECIAL
+                            </h3>
+
+                            <p>
+                                Our signature pizza with carefully selected
+                                toppings and premium cheese.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================================
+     BOOTSTRAP CAROUSEL
+========================================================= -->
+
+        <section id="carousel-section" class="content-section carousel-section" aria-labelledby="carousel-heading">
+
+            <div class="custom-container">
+
+                <header class="section-title">
+
+                    <h2 id="carousel-heading">
+                        CAROUSEL
+                    </h2>
+
+                    <div class="title-line" aria-hidden="true"></div>
+
+                </header>
+
+
+                <div id="pizzaCarousel" class="carousel slide" data-bs-ride="carousel"
+                    aria-label="Pizza Restaurant image carousel">
+
+
+                    <div class="carousel-indicators">
+
+                        <button type="button" data-bs-target="#pizzaCarousel" data-bs-slide-to="0" class="active"
+                            aria-current="true" aria-label="Slide 1"></button>
+
+                        <button type="button" data-bs-target="#pizzaCarousel" data-bs-slide-to="1"
+                            aria-label="Slide 2"></button>
+
+                        <button type="button" data-bs-target="#pizzaCarousel" data-bs-slide-to="2"
+                            aria-label="Slide 3"></button>
+
+                        <button type="button" data-bs-target="#pizzaCarousel" data-bs-slide-to="3"
+                            aria-label="Slide 4"></button>
+
+                        <button type="button" data-bs-target="#pizzaCarousel" data-bs-slide-to="4"
+                            aria-label="Slide 5"></button>
+
+                    </div>
+
+
+                    <div class="carousel-inner">
+
+
+                        <div class="carousel-item active">
+
+                            <div class="image-wrapper carousel-image-wrapper">
+
+                                <div class="image-loader"></div>
+
+                                <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=1400&q=85"
+                                    alt="Pizza being prepared" onload="handleImageLoad(this)"
+                                    onerror="handleImageError(this)">
+
+                                <div class="image-fallback">
+
+                                    <i class="fa-solid fa-images"></i>
+
+                                    <span>
+                                        Carousel Image Unavailable
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="carousel-item">
+
+                            <div class="image-wrapper carousel-image-wrapper">
+
+                                <div class="image-loader"></div>
+
+                                <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1400&q=85"
+                                    alt="Fresh Margherita pizza" loading="lazy" onload="handleImageLoad(this)"
+                                    onerror="handleImageError(this)">
+
+                                <div class="image-fallback">
+
+                                    <i class="fa-solid fa-images"></i>
+
+                                    <span>
+                                        Carousel Image Unavailable
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="carousel-item">
+
+                            <div class="image-wrapper carousel-image-wrapper">
+
+                                <div class="image-loader"></div>
+
+                                <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=1400&q=85"
+                                    alt="Freshly baked pizza" loading="lazy" onload="handleImageLoad(this)"
+                                    onerror="handleImageError(this)">
+
+                                <div class="image-fallback">
+
+                                    <i class="fa-solid fa-images"></i>
+
+                                    <span>
+                                        Carousel Image Unavailable
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="carousel-item">
+
+                            <div class="image-wrapper carousel-image-wrapper">
+
+                                <div class="image-loader"></div>
+
+                                <img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=1400&q=85"
+                                    alt="Cheese pizza" loading="lazy" onload="handleImageLoad(this)"
+                                    onerror="handleImageError(this)">
+
+                                <div class="image-fallback">
+
+                                    <i class="fa-solid fa-images"></i>
+
+                                    <span>
+                                        Carousel Image Unavailable
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="carousel-item">
+
+                            <div class="image-wrapper carousel-image-wrapper">
+
+                                <div class="image-loader"></div>
+
+                                <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=1400&q=85"
+                                    alt="Restaurant pizza presentation" loading="lazy" onload="handleImageLoad(this)"
+                                    onerror="handleImageError(this)">
+
+                                <div class="image-fallback">
+
+                                    <i class="fa-solid fa-images"></i>
+
+                                    <span>
+                                        Carousel Image Unavailable
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+
+                    <button class="carousel-control-prev" type="button" data-bs-target="#pizzaCarousel"
+                        data-bs-slide="prev" aria-label="Previous image">
+
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+
+                        <span class="visually-hidden">
+                            Previous
+                        </span>
+
+                    </button>
+
+
+                    <button class="carousel-control-next" type="button" data-bs-target="#pizzaCarousel"
+                        data-bs-slide="next" aria-label="Next image">
+
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+
+                        <span class="visually-hidden">
+                            Next
+                        </span>
+
+                    </button>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================================
+     GALLERY
+========================================================= -->
+
+        <section id="gallery" class="content-section" aria-labelledby="gallery-heading">
+
+            <div class="custom-container">
+
+                <header class="section-title">
+
+                    <h2 id="gallery-heading">
+                        GALLERY
+                    </h2>
+
+                    <div class="title-line" aria-hidden="true"></div>
+
+                </header>
+
+
+                <div class="gallery-grid">
+
+
+                    <figure class="image-wrapper gallery-item gallery-main">
+
+                        <div class="image-loader"></div>
+
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=1200&q=80"
+                            alt="Freshly baked pizza" loading="lazy" onload="handleImageLoad(this)"
+                            onerror="handleImageError(this)">
+
+                        <div class="image-fallback">
+
+                            <i class="fa-solid fa-image"></i>
+
+                            <span>
+                                Gallery Image Unavailable
+                            </span>
+
+                        </div>
+
+                    </figure>
+
+
+                    <figure class="image-wrapper gallery-item gallery-two">
+
+                        <div class="image-loader"></div>
+
+                        <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=700&q=80"
+                            alt="Margherita pizza" loading="lazy" onload="handleImageLoad(this)"
+                            onerror="handleImageError(this)">
+
+                        <div class="image-fallback">
+
+                            <i class="fa-solid fa-image"></i>
+
+                            <span>
+                                Gallery Image Unavailable
+                            </span>
+
+                        </div>
+
+                    </figure>
+
+
+                    <figure class="image-wrapper gallery-item gallery-three">
+
+                        <div class="image-loader"></div>
+
+                        <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=700&q=80"
+                            alt="Pizza preparation" loading="lazy" onload="handleImageLoad(this)"
+                            onerror="handleImageError(this)">
+
+                        <div class="image-fallback">
+
+                            <i class="fa-solid fa-image"></i>
+
+                            <span>
+                                Gallery Image Unavailable
+                            </span>
+
+                        </div>
+
+                    </figure>
+
+
+                    <figure class="image-wrapper gallery-item gallery-four">
+
+                        <div class="image-loader"></div>
+
+                        <img src="https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?auto=format&fit=crop&w=700&q=80"
+                            alt="Cheese pizza" loading="lazy" onload="handleImageLoad(this)"
+                            onerror="handleImageError(this)">
+
+                        <div class="image-fallback">
+
+                            <i class="fa-solid fa-image"></i>
+
+                            <span>
+                                Gallery Image Unavailable
+                            </span>
+
+                        </div>
+
+                    </figure>
+
+
+                    <figure class="image-wrapper gallery-item gallery-five">
+
+                        <div class="image-loader"></div>
+
+                        <img src="https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=700&q=80"
+                            alt="Fresh pizza" loading="lazy" onload="handleImageLoad(this)"
+                            onerror="handleImageError(this)">
+
+                        <div class="image-fallback">
+
+                            <i class="fa-solid fa-image"></i>
+
+                            <span>
+                                Gallery Image Unavailable
+                            </span>
+
+                        </div>
+
+                    </figure>
+
+
+                    <figure class="image-wrapper gallery-item gallery-six">
+
+                        <div class="image-loader"></div>
+
+                        <img src="https://images.unsplash.com/photo-1571066811602-716837d681de?auto=format&fit=crop&w=700&q=80"
+                            alt="Restaurant pizza" loading="lazy" onload="handleImageLoad(this)"
+                            onerror="handleImageError(this)">
+
+                        <div class="image-fallback">
+
+                            <i class="fa-solid fa-image"></i>
+
+                            <span>
+                                Gallery Image Unavailable
+                            </span>
+
+                        </div>
+
+                    </figure>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================================================
+     FIND US
+========================================================= -->
+
+        <section id="find-us" class="content-section" aria-labelledby="find-us-heading">
+
+            <div class="custom-container">
+
+                <header class="section-title">
+
+                    <h2 id="find-us-heading">
+                        FIND US
+                    </h2>
+
+                    <div class="title-line" aria-hidden="true"></div>
+
+                </header>
+
+
+                <div class="find-us-grid">
+
+                    <article>
+
+                        <p class="contact-description">
+
+                            Visit us and enjoy freshly baked pizzas
+                            in a warm and welcoming atmosphere.
+
+                            You can find our restaurant at the
+                            location below or contact us directly.
+
+                        </p>
+
+
+                        <address>
+
+                            <div class="contact-row">
+
+                                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+
+                                <span>
+                                    Location XYZ,
+                                    XYZ Colony,
+                                    Delhi, India
+                                </span>
+
+                            </div>
+
+
+                            <div class="contact-row">
+
+                                <i class="fa-solid fa-phone" aria-hidden="true"></i>
+
+                                <div>
+
+                                    <a href="tel:+919876543210" aria-label="Call plus 91 98765 43210">
+                                        +91 98765 43210
+                                    </a>
+
+                                    <br>
+
+                                    <a href="tel:+919123456789" aria-label="Call plus 91 91234 56789">
+                                        +91 91234 56789
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </address>
+
+                    </article>
+
+
+                    <div class="map-container">
+
+                        <div class="map-loader" id="mapLoader" aria-hidden="true">
+
+                            <i class="fa-solid fa-map-location-dot"></i>
+
+                        </div>
+
+                        <iframe src="https://www.google.com/maps?q=Delhi,India&output=embed"
+                            title="Google Map showing Pizza Restaurant location" loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+                            onload="hideMapLoader()"></iframe>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- =========================================================
+     FOOTER
+========================================================= -->
+
+    <footer id="footer" class="site-footer">
+
+        <div class="footer-content">
+
+            <div class="footer-brand">
+
+                <div class="footer-logo" aria-hidden="true">
+
+                    <i class="fa-solid fa-pizza-slice"></i>
+
+                </div>
+
+                <div class="footer-brand-text">
+
+                    PIZZA<br>
+                    RESTAURANT
+
+                </div>
+
+            </div>
+
+
+            <address class="footer-contact">
+
+                <div class="footer-contact-row">
+
+                    <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+
+                    <a href="mailto:mailid@gmail.com">
+                        mailid@gmail.com
+                    </a>
+
+                </div>
+
+
+                <div class="footer-contact-row">
+
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i>
+
+                    <div>
+
+                        <a href="tel:+919876543210">
+                            +91 98765 43210
+                        </a>
+
+                        <br>
+
+                        <a href="tel:+919123456789">
+                            +91 91234 56789
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </address>
+
+        </div>
+
+    </footer>
+
+
+    <!-- Bootstrap JavaScript -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <script>
+
+        /* =====================================================
+           REMOTE IMAGE CONFIGURATION
+    
+           All images are URLs.
+    
+           There is no dependency on:
+           /images
+           /assets
+           or any local image directory.
+        ===================================================== */
+
+        const HERO_IMAGE_URL =
+            "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=2000&q=85";
+
+
+        /* =====================================================
+           NORMAL IMAGE SUCCESS
+        ===================================================== */
+
+        function handleImageLoad(image) {
+
+            image.classList.add("loaded");
+
+            const wrapper =
+                image.closest(".image-wrapper");
+
+            if (!wrapper) {
+                return;
+            }
+
+            const loader =
+                wrapper.querySelector(
+                    ".image-loader"
+                );
+
+            if (loader) {
+
+                loader.style.display =
+                    "none";
+
+            }
+
+        }
+
+
+        /* =====================================================
+           NORMAL IMAGE FAILURE
+        ===================================================== */
+
+        function handleImageError(image) {
+
+            const wrapper =
+                image.closest(".image-wrapper");
+
+            if (!wrapper) {
+                return;
+            }
+
+            wrapper.classList.add(
+                "image-error"
+            );
+
+        }
+
+
+        /* =====================================================
+           REMOTE HERO IMAGE
+    
+           Background images cannot use HTML onerror.
+    
+           Therefore:
+    
+           1. JavaScript downloads the remote image.
+           2. Skeleton remains visible while loading.
+           3. Image is applied only after successful load.
+           4. Gradient fallback appears if it fails.
+        ===================================================== */
+
+        function loadHeroBackground() {
+
+            const hero =
+                document.querySelector(
+                    ".hero-section"
+                );
+
+            const heroImage =
+                new Image();
+
+
+            heroImage.onload =
+                function () {
+
+                    hero.classList.remove(
+                        "hero-loading",
+                        "hero-error"
+                    );
+
+                    hero.classList.add(
+                        "hero-loaded"
+                    );
+
+
+                    hero.style.backgroundImage =
+
+                        `linear-gradient(
+                        90deg,
+                        rgba(0,0,0,0.82) 0%,
+                        rgba(0,0,0,0.48) 55%,
+                        rgba(0,0,0,0.12) 100%
+                    ),
+                    url("${HERO_IMAGE_URL}")`;
+
+                };
+
+
+            heroImage.onerror =
+                function () {
+
+                    hero.classList.remove(
+                        "hero-loading",
+                        "hero-loaded"
+                    );
+
+                    hero.classList.add(
+                        "hero-error"
+                    );
+
+                };
+
+
+            heroImage.src =
+                HERO_IMAGE_URL;
+
+        }
+
+
+        /* =====================================================
+           MAP LOADER
+        ===================================================== */
+
+        function hideMapLoader() {
+
+            const loader =
+                document.getElementById(
+                    "mapLoader"
+                );
+
+            if (loader) {
+
+                loader.style.display =
+                    "none";
+
+            }
+
+        }
+
+
+        /* =====================================================
+           CHECK CACHED IMAGES
+        ===================================================== */
+
+        function checkCachedImages() {
+
+            const images =
+                document.querySelectorAll(
+                    ".image-wrapper img"
+                );
+
+            images.forEach(
+                function (image) {
+
+                    if (!image.complete) {
+                        return;
+                    }
+
+                    if (
+                        image.naturalWidth > 0
+                    ) {
+
+                        handleImageLoad(
+                            image
+                        );
+
+                    } else {
+
+                        handleImageError(
+                            image
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           CLOSE MOBILE NAVIGATION
+        ===================================================== */
+
+        function setupMobileNavigation() {
+
+            const links =
+                document.querySelectorAll(
+                    "#mainNavbar .nav-link"
+                );
+
+            const navbar =
+                document.getElementById(
+                    "mainNavbar"
+                );
+
+
+            links.forEach(
+                function (link) {
+
+                    link.addEventListener(
+                        "click",
+                        function () {
+
+                            if (
+                                window.innerWidth < 992 &&
+                                navbar.classList.contains(
+                                    "show"
+                                )
+                            ) {
+
+                                const collapse =
+
+                                    bootstrap.Collapse
+                                        .getOrCreateInstance(
+                                            navbar
+                                        );
+
+                                collapse.hide();
+
+                            }
+
+                        }
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           INITIALIZE
+        ===================================================== */
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                loadHeroBackground();
+
+                checkCachedImages();
+
+                setupMobileNavigation();
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>
+```
